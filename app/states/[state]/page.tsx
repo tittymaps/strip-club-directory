@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import { useParams, useRouter } from 'next/navigation'  // ← added useRouter
 import ProfileButton from '../../components/ProfileButton'
-import ScrollToTop from './components/ScrollToTop'
+import ScrollToTop from '../../components/ScrollToTop'
 
 export const revalidate = 0
 
@@ -161,10 +161,9 @@ export default function StatePage() {
               )
             })}
           </div>
-          <ScrollToTop />
         </div>
       )}
-      
+     <ScrollToTop />
     </div>
   )
 }
