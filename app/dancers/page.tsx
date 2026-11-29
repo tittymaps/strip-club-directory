@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import ProfileButton from '../components/ProfileButton'
+import ScrollToTop from '../components/ScrollToTop'
 
 const supabase = createClient(
   'https://ssruvoxuwlksmbmubcfv.supabase.co',
@@ -245,7 +246,7 @@ export default function Dancers() {
       <div style={{ padding: '16px 16px 0' }}>
         <TwitterBanner message="Follow us for new clubs, dancers and updates —" />
       </div>
-
+      <ScrollToTop />
     </div>
   )
 }
