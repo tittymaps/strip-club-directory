@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import ProfileButton from '../components/ProfileButton'
+import ScrollToTop from '../components/ScrollToTop'
 
 const supabase = createClient(
   'https://ssruvoxuwlksmbmubcfv.supabase.co',
@@ -323,6 +324,7 @@ export default function ClubsPage() {
 
       <div style={{ padding: '16px 16px 0' }}>
         <TwitterBanner />
+        <ScrollToTop />
       </div>
 
     </div>
