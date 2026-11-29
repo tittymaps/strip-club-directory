@@ -20,7 +20,7 @@ export default function ScrollToTop() {
       style={{
         position: 'fixed',
         right: 16,
-        bottom: 20,
+        bottom: 'calc(84px + env(safe-area-inset-bottom))',
         width: 48,
         height: 48,
         borderRadius: '50%',
