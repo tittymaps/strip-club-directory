@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import ProfileButton from './components/ProfileButton'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import ScrollToTop from './components/ScrollToTop'
 
 const supabase = createClient(
   'https://ssruvoxuwlksmbmubcfv.supabase.co',
@@ -564,6 +565,7 @@ export default function Home() {
 
         <div style={{ paddingTop: 8 }}>
           <TwitterBanner />
+          <ScrollToTop />
         </div>
       </div>
     </div>
