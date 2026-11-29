@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import ProfileButton from '../../../components/ProfileButton'
+import ScrollToTop from '../../../components/ScrollToTop'
 
 export const revalidate = 0
 
@@ -343,7 +344,7 @@ export default async function CityPage({ params }: { params: { state: string, ci
           </div>
         </div>
       </div>
-
+      <ScrollToTop />
     </div>
   )
 }
