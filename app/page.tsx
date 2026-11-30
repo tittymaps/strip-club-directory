@@ -514,14 +514,7 @@ export default function Home() {
       </div>
 
       <div style={{ background: '#0D0F1E', borderBottom: '1px solid #1e2140', padding: '8px 12px', display: 'flex', gap: 8, overflowX: 'auto' }}>
-        <button onClick={() => window.location.href = '/states'}
-          style={{
-            borderRadius: 20, padding: '5px 14px', fontSize: 12, whiteSpace: 'nowrap',
-            border: '1px solid #FF2D78', cursor: 'pointer', flexShrink: 0,
-            background: 'rgba(255,45,120,0.12)', color: '#FF2D78', fontWeight: 600,
-          }}>
-          📍 Browse by State →
-        </button>
+       
         {chips.map((c) => (
           <button key={c.key} onClick={() => updateFilter(c.key)}
             style={{
