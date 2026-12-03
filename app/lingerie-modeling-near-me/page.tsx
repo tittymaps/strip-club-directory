@@ -75,6 +75,9 @@ export default function LingerieModelingNearMe() {
     }
   }
 
+  const clubsWithDancers = new Set<string>()
+  models.forEach((d: any) => d.club_ids?.forEach((id: string) => clubsWithDancers.add(id)))
+
   return (
     <div style={{ background: '#0D0F1E', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif', paddingBottom: 80 }}>
 
@@ -112,7 +115,7 @@ export default function LingerieModelingNearMe() {
           {clubs.map(club => (
           <div key={club.id}
             onClick={() => window.location.href = `/clubs/${club.id}`}
-            style={{ background: '#131629', borderRadius: 12, marginBottom: 10, padding: 14, border: `1px solid ${club.is_featured ? '#FFD700' : '#1e2140'}`, display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
+            style={{ background: '#131629', borderRadius: 12, marginBottom: 10, padding: 14, border: `1px solid ${club.is_featured ? '#FFD700' : clubsWithDancers.has(club.id) ? '#FF2D78' : '#1e2140'}`, display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
             <div style={{ width: 52, height: 52, borderRadius: 12, background: club.is_featured ? '#2a1f00' : '#1a1530', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, flexShrink: 0 }}>
               {club.photo_url
                 ? <img src={`${club.photo_url}?width=200&quality=75`} alt={club.name} width={52} height={52} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -128,6 +131,7 @@ export default function LingerieModelingNearMe() {
               </div>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                 {club.is_featured && <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>★ Featured</span>}
+                {clubsWithDancers.has(club.id) && <span style={{ background: '#3d1a2e', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>💃</span>}
                 <span style={{ background: '#3d1a2e', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>🐱 Full nude</span>
                 <span style={{ background: '#2e1a1a', color: '#ff6b6b', border: '1px solid #ff4444', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>❌ No bar</span>
                 <span style={{ background: '#1a2e1a', color: '#7aff9a', border: '1px solid #3acd60', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>🕐 Open 24hrs</span>
