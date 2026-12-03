@@ -103,6 +103,9 @@ export default function BikiniBaristasNearMe() {
     setDancers(relevant)
   }
 
+  const clubsWithDancers = new Set<string>()
+  dancers.forEach((d: any) => d.club_ids?.forEach((id: string) => clubsWithDancers.add(id)))
+
   return (
     <div style={{ background: '#0D0F1E', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif', paddingBottom: 80 }}>
 
@@ -141,7 +144,7 @@ export default function BikiniBaristasNearMe() {
                 onClick={() => window.location.href = `/clubs/${club.id}`}
                 style={{
                   background: '#131629', borderRadius: 12, marginBottom: 8, padding: 12,
-                  border: `1px solid ${club.is_featured ? '#FFD700' : '#1e2140'}`,
+                  border: `1px solid ${club.is_featured ? '#FFD700' : clubsWithDancers.has(club.id) ? '#FF2D78' : '#1e2140'}`,
                   display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer'
                 }}>
                 <div style={{ width: 48, height: 48, borderRadius: 10, background: club.is_featured ? '#2a1f00' : '#1a1530', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>
@@ -160,6 +163,7 @@ export default function BikiniBaristasNearMe() {
                   {club.address && <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 6 }}>{club.address}</div>}
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                     {club.is_featured && <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>★ Featured</span>}
+                    {clubsWithDancers.has(club.id) && <span style={{ background: '#3d1a2e', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>💃</span>}
                     <span style={{ background: '#3d1a2e', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>👙 Bikini</span>
                     <span style={{ background: '#1a2a3d', color: '#7ab8ff', border: '1px solid #3a7acd', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>🧋 Cafe</span>
                   </div>
