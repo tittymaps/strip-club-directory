@@ -106,6 +106,9 @@ export default async function StripClubsNearPage({ params }: { params: { slug: s
     d.club_ids?.some((id: string) => nearbyClubIds.includes(id))
   )
 
+  const clubsWithDancers = new Set<string>()
+  nearbyDancers.forEach((d: any) => d.club_ids?.forEach((id: string) => clubsWithDancers.add(id)))
+
   const bikiniCafeCount = nearbyClubs.filter(isBikiniCafe).length
   const lingerieCount = nearbyClubs.filter(isLingerieStudio).length
   const nearbyStripClubs = nearbyClubs.filter(c => !isBikiniCafe(c) && !isLingerieStudio(c))
@@ -300,7 +303,7 @@ export default async function StripClubsNearPage({ params }: { params: { slug: s
             href={`/clubs/${club.id}`}
             style={{
               background: '#131629', borderRadius: 12, marginBottom: 8, padding: 12,
-              border: `1px solid ${club.is_featured ? '#FFD700' : '#1e2140'}`,
+              border: `1px solid ${club.is_featured ? '#FFD700' : clubsWithDancers.has(club.id) ? '#FF2D78' : '#1e2140'}`,
               display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer',
               textDecoration: 'none', color: 'inherit'
             }}>
@@ -318,6 +321,7 @@ export default async function StripClubsNearPage({ params }: { params: { slug: s
               </div>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                 {club.is_featured && <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>★ Featured</span>}
+                {clubsWithDancers.has(club.id) && <span style={{ background: '#3d1a2e', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>💃</span>}
                 {isBikiniCafe(club)
                   ? <span style={{ background: '#1a2a3d', color: '#7ab8ff', border: '1px solid #3a7acd', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>🧋 Bikini Coffee</span>
                   : isLingerieStudio(club)
