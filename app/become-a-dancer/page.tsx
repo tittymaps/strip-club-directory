@@ -368,7 +368,7 @@ export default function BecomeADancer() {
           <div style={{ color: 'white', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>🔒 Your privacy</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Stage name only — we never ask for your real name or ID</div>
-            <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Your contact handle is never shown publicly</div>
+            <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Your handle is only used to contact you, or to tag you if we announce your listing on X</div>
             <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Want your profile removed? Just DM us and we&apos;ll take it down</div>
           </div>
         </div>
