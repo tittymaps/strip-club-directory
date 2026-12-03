@@ -308,7 +308,7 @@ export default function BecomeADancer() {
         {/* Contact handle */}
         <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 12 }}>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>📩 Instagram or X handle <span style={{ color: '#555', fontSize: 11, fontWeight: 400 }}>optional</span></div>
-          <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 8 }}>So we can message you about your listing. Never shown publicly.</div>
+          <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 8 }}>So we can message you about your listing.</div>
           <input value={contactHandle} onChange={e => setContactHandle(e.target.value)} onFocus={markStarted} placeholder="@yourhandle" style={inputStyle} />
         </div>
 
