@@ -381,7 +381,7 @@ export default function BecomeADancer() {
         </div>
         <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Want to stand out? Get Featured</h2>
         <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 22px', maxWidth: 320, lineHeight: 1.6 }}>
-          Listed is free. Featured is free too, with top placement and a direct link to your Fansly.
+          Getting Listed is free. Getting Featured is free too! You get top placement and a direct link to your Fansly.
         </p>
 
         {/* Example card */}
