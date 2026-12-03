@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
@@ -25,12 +25,33 @@ const STATE_NAMES: Record<string, string> = {
   DC: 'Washington D.C.'
 }
 
+// Fire-and-forget event logging. Never blocks or breaks the page if it fails.
+function track(event: string, detail?: string) {
+  try {
+    supabase
+      .from('events')
+      .insert({ event, detail: detail || null, page: 'become-a-dancer' })
+      .then(() => {}, () => {})
+  } catch {}
+}
+
 function TwitterDMButton() {
   return (
     <a href={TWITTER_DM} target="_blank" rel="noopener noreferrer"
+      onClick={() => track('dm_click')}
       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#000', color: 'white', borderRadius: 12, padding: '13px', fontSize: 15, fontWeight: 700, textDecoration: 'none', width: '100%', boxSizing: 'border-box' }}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       DM us on X @TittyMaps
+    </a>
+  )
+}
+
+function FanslyApplyLink({ location, style, children }: { location: string, style: React.CSSProperties, children: React.ReactNode }) {
+  return (
+    <a href={FANSLY_SIGNUP} target="_blank" rel="noopener noreferrer"
+      onClick={() => track('fansly_apply_click', location)}
+      style={style}>
+      {children}
     </a>
   )
 }
@@ -41,17 +62,33 @@ export default function BecomeADancer() {
   const [selectedClubs, setSelectedClubs] = useState<string[]>([])
   const [stageName, setStageName] = useState('')
   const [fanslyUsername, setFanslyUsername] = useState('')
+  const [contactHandle, setContactHandle] = useState('')
   const [photos, setPhotos] = useState<File[]>([])
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [totalDancers, setTotalDancers] = useState(0)
+  const [showSticky, setShowSticky] = useState(false)
+  const formRef = useRef<HTMLDivElement>(null)
+  const startedRef = useRef(false)
 
   useEffect(() => {
     fetchClubs()
     fetchDancerCount()
+    track('page_view')
   }, [])
+
+  // Show the sticky "Get Listed Free" button only once the form has scrolled out of view
+  useEffect(() => {
+    if (submitted || !formRef.current) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowSticky(!entry.isIntersecting),
+      { threshold: 0 }
+    )
+    observer.observe(formRef.current)
+    return () => observer.disconnect()
+  }, [submitted])
 
   async function fetchClubs() {
     const { data } = await supabase.from('clubs').select('id, name, city, state').order('name')
@@ -61,6 +98,18 @@ export default function BecomeADancer() {
   async function fetchDancerCount() {
     const { count } = await supabase.from('dancers').select('*', { count: 'exact', head: true })
     setTotalDancers(count || 0)
+  }
+
+  function markStarted() {
+    if (!startedRef.current) {
+      startedRef.current = true
+      track('form_start')
+    }
+  }
+
+  function scrollToForm(source: string) {
+    track('scroll_to_form_click', source)
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   function toggleClub(name: string) {
@@ -85,8 +134,8 @@ export default function BecomeADancer() {
   }
 
   async function handleSubmit() {
-    if (!stageName || !fanslyUsername) {
-      setError('Please fill out your stage name and Fansly link.')
+    if (!stageName.trim()) {
+      setError('Please enter your stage name.')
       return
     }
     setLoading(true)
@@ -108,23 +157,27 @@ export default function BecomeADancer() {
       uploadedUrls.push(urlData.publicUrl)
     }
 
-    const { error: dbError } = await supabase.from('dancer_applications').insert({
-      stage_name: stageName,
-      fansly_url: fanslyUsername,
+    const payload: any = {
+      stage_name: stageName.trim(),
+      fansly_url: fanslyUsername.trim() || null,
       club_names: selectedClubs.length > 0 ? selectedClubs : null,
       email: null,
       photo_url: uploadedUrls[0] || null,
       photo_urls: uploadedUrls.length > 0 ? uploadedUrls : null,
-    })
+    }
+    if (contactHandle.trim()) payload.contact_handle = contactHandle.trim()
+
+    const { error: dbError } = await supabase.from('dancer_applications').insert(payload)
 
     if (!dbError) {
       await fetch('/api/notify-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          stage_name: stageName,
-          fansly_url: fanslyUsername,
+          stage_name: stageName.trim(),
+          fansly_url: fanslyUsername.trim() || 'None yet',
           email: 'No email provided',
+          contact_handle: contactHandle.trim() || 'None',
           club_names: selectedClubs,
         })
       })
@@ -134,6 +187,7 @@ export default function BecomeADancer() {
     if (dbError) {
       setError('Something went wrong. Please try again.')
     } else {
+      track('submit_success', fanslyUsername.trim() ? 'with_fansly' : 'no_fansly')
       setSubmitted(true)
     }
   }
@@ -149,6 +203,11 @@ export default function BecomeADancer() {
     )
   })
 
+  const inputStyle: React.CSSProperties = {
+    width: '100%', background: '#0D0F1E', border: '1px solid #2a2d50', borderRadius: 10,
+    padding: '13px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box'
+  }
+
   if (submitted) return (
     <div style={{ background: '#0D0F1E', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, fontFamily: 'sans-serif' }}>
       <div style={{ fontSize: 56, marginBottom: 16 }}>💃</div>
@@ -159,12 +218,14 @@ export default function BecomeADancer() {
       <div style={{ background: '#1a0d2e', border: '2px solid #FFD700', borderRadius: 14, padding: '20px', maxWidth: 360, width: '100%', marginBottom: 20, textAlign: 'center' }}>
         <div style={{ color: '#FFD700', fontSize: 14, fontWeight: 700, marginBottom: 8 }}>⭐ Want the Featured badge?</div>
         <div style={{ color: '#ccc', fontSize: 13, lineHeight: 1.6, marginBottom: 14 }}>
-          Apply as a Fansly creator through our link to unlock top placement, a gold badge, and a direct link to your Fansly. Free — we earn from Fansly&apos;s cut, never yours.
+          {fanslyUsername.trim()
+            ? <>Apply as a Fansly creator through our link to unlock top placement, a gold badge, and a direct link to your Fansly. Free — we earn from Fansly&apos;s cut, never yours. Already have a Fansly? DM us below and we&apos;ll check if you qualify.</>
+            : <>Apply as a Fansly creator through our link, then DM us your Fansly link and we&apos;ll switch on your gold badge, top placement and a direct Fansly button. Free — we earn from Fansly&apos;s cut, never yours.</>}
         </div>
-        <a href={FANSLY_SIGNUP} target="_blank" rel="noopener noreferrer"
+        <FanslyApplyLink location="success_screen"
           style={{ display: 'block', background: '#FF2D78', color: 'white', borderRadius: 10, padding: '12px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
           Apply as Fansly creator →
-        </a>
+        </FanslyApplyLink>
       </div>
       <div style={{ width: '100%', maxWidth: 360, marginBottom: 16 }}>
         <TwitterDMButton />
@@ -184,7 +245,7 @@ export default function BecomeADancer() {
       </div>
 
       {/* SECTION 1 — Hook + Form */}
-      <div style={{ padding: '32px 20px 28px', borderBottom: '1px solid #1e2140' }}>
+      <div ref={formRef} style={{ padding: '32px 20px 28px', borderBottom: '1px solid #1e2140' }}>
         <div style={{ fontSize: 44, textAlign: 'center', marginBottom: 14 }}>💃</div>
         <h1 style={{ color: 'white', fontSize: 26, fontWeight: 700, margin: '0 0 10px', textAlign: 'center', lineHeight: 1.2 }}>
           Get your profile on TittyMaps
@@ -193,10 +254,12 @@ export default function BecomeADancer() {
           Free to list. Reach club-goers in your city who are actively looking for performers like you.
         </p>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#131629', border: '1px solid #1e2140', borderRadius: 20, padding: '6px 16px', marginBottom: 28 }}>
-          <span style={{ fontSize: 14 }}>💃</span>
-          <span style={{ color: '#8890c0', fontSize: 13 }}>Join <strong style={{ color: 'white' }}>{totalDancers}+ performers</strong> already listed</span>
-        </div>
+        {totalDancers > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#131629', border: '1px solid #1e2140', borderRadius: 20, padding: '6px 16px', marginBottom: 28 }}>
+            <span style={{ fontSize: 14 }}>💃</span>
+            <span style={{ color: '#8890c0', fontSize: 13 }}>Join <strong style={{ color: 'white' }}>{totalDancers}+ performers</strong> already listed</span>
+          </div>
+        )}
 
         {/* Photos */}
         <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 12 }}>
@@ -217,7 +280,7 @@ export default function BecomeADancer() {
               <label style={{ width: 80, height: 80, borderRadius: 10, background: '#0D0F1E', border: '2px dashed #FF2D78', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0, flexDirection: 'column', gap: 4 }}>
                 <span style={{ fontSize: 24 }}>📷</span>
                 <span style={{ color: '#FF2D78', fontSize: 9, fontWeight: 600 }}>Add photo</span>
-                <input type="file" accept="image/*" multiple onChange={handlePhotoChange} style={{ display: 'none' }} />
+                <input type="file" accept="image/*" multiple onChange={handlePhotoChange} onClick={markStarted} style={{ display: 'none' }} />
               </label>
             )}
           </div>
@@ -226,23 +289,35 @@ export default function BecomeADancer() {
         {/* Stage name */}
         <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 12 }}>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>💃 Stage name <span style={{ color: '#FF2D78', fontSize: 11 }}>*</span></div>
-          <input value={stageName} onChange={e => setStageName(e.target.value)} placeholder="Your stage name"
-            style={{ width: '100%', background: '#0D0F1E', border: '1px solid #2a2d50', borderRadius: 10, padding: '13px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box' }} />
+          <input value={stageName} onChange={e => setStageName(e.target.value)} onFocus={markStarted} placeholder="Your stage name" style={inputStyle} />
         </div>
 
         {/* Fansly link */}
         <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 12 }}>
-          <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>🔗 Fansly profile link <span style={{ color: '#FF2D78', fontSize: 11 }}>*</span></div>
-          <input value={fanslyUsername} onChange={e => setFanslyUsername(e.target.value)} placeholder="https://fansly.com/yourname"
-            style={{ width: '100%', background: '#0D0F1E', border: '1px solid #2a2d50', borderRadius: 10, padding: '13px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box' }} />
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>🔗 Fansly profile link <span style={{ color: '#555', fontSize: 11, fontWeight: 400 }}>optional</span></div>
+          <input value={fanslyUsername} onChange={e => setFanslyUsername(e.target.value)} onFocus={markStarted} placeholder="https://fansly.com/yourname" style={inputStyle} />
+          <div style={{ color: '#8890c0', fontSize: 12, marginTop: 10, lineHeight: 1.5 }}>
+            No Fansly yet?{' '}
+            <FanslyApplyLink location="form_no_fansly" style={{ color: '#FF2D78', fontWeight: 600, textDecoration: 'underline' }}>
+              Apply through our link →
+            </FanslyApplyLink>
+            {' '}It unlocks the Featured badge.
+          </div>
+        </div>
+
+        {/* Contact handle */}
+        <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 12 }}>
+          <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>📩 Instagram or X handle <span style={{ color: '#555', fontSize: 11, fontWeight: 400 }}>optional</span></div>
+          <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 8 }}>So we can message you about your listing. Never shown publicly.</div>
+          <input value={contactHandle} onChange={e => setContactHandle(e.target.value)} onFocus={markStarted} placeholder="@yourhandle" style={inputStyle} />
         </div>
 
         {/* Clubs */}
         <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #1e2140', padding: '16px', marginBottom: 20 }}>
           <div style={{ color: 'white', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>🏛️ Where do you perform? <span style={{ color: '#555', fontSize: 11, fontWeight: 400 }}>optional, up to 3</span></div>
           <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 10 }}>Search by club name, city or state</div>
-          <input value={clubSearch} onChange={e => setClubSearch(e.target.value)} placeholder="Search by club, city, or state..."
-            style={{ width: '100%', background: '#0D0F1E', border: '1px solid #2a2d50', borderRadius: 10, padding: '10px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box', marginBottom: 10 }} />
+          <input value={clubSearch} onChange={e => setClubSearch(e.target.value)} onFocus={markStarted} placeholder="Search by club, city, or state..."
+            style={{ ...inputStyle, padding: '10px 14px', marginBottom: 10 }} />
           {selectedClubs.length > 0 && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
               {selectedClubs.map(name => (
@@ -280,12 +355,22 @@ export default function BecomeADancer() {
         )}
 
         <button onClick={handleSubmit} disabled={loading}
-          style={{ width: '100%', background: loading ? '#333' : 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', border: 'none', borderRadius: 12, padding: '16px', fontSize: 16, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: loading ? 'none' : '0 4px 20px rgba(255,45,120,0.4)', marginBottom: 10 }}>
+          style={{ width: '100%', background: loading ? '#333' : 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', border: 'none', borderRadius: 12, padding: '16px', fontSize: 16, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', boxShadow: loading ? 'none' : '0 4px 20px rgba(255,45,120,0.4)', marginBottom: 12 }}>
           {loading ? 'Submitting...' : '💃 Get Listed Free'}
         </button>
 
-        <div style={{ color: '#555', fontSize: 11, textAlign: 'center' }}>
+        <div style={{ color: '#555', fontSize: 11, textAlign: 'center', marginBottom: 16 }}>
           Free forever. Takes under a minute. 18+ only.
+        </div>
+
+        {/* Privacy */}
+        <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', padding: '14px 16px' }}>
+          <div style={{ color: 'white', fontSize: 12, fontWeight: 700, marginBottom: 8 }}>🔒 Your privacy</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Stage name only — we never ask for your real name or ID</div>
+            <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Your contact handle is never shown publicly</div>
+            <div style={{ color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>✓ Want your profile removed? Just DM us and we&apos;ll take it down</div>
+          </div>
         </div>
       </div>
 
@@ -294,22 +379,70 @@ export default function BecomeADancer() {
         <div style={{ textAlign: 'center', marginBottom: 16 }}>
           <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '4px 14px', fontSize: 12, fontWeight: 700 }}>⭐ Featured Badge</span>
         </div>
-        <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Don&apos;t have a Fansly yet? Apply through our Link!</h2>
-        <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 20px', maxWidth: 320, lineHeight: 1.6 }}>
-          Featured performers get top placement, a gold badge, and a direct link to their Fansly — driving real paying fans to your content.
+        <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Want to stand out? Get Featured</h2>
+        <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 6px', maxWidth: 320, lineHeight: 1.6 }}>
+          Listed is free. Featured is free too, with top placement and a direct link to your Fansly.
+        </p>
+        <p style={{ color: '#8890c0', fontSize: 13, textAlign: 'center', margin: '0 auto 22px', maxWidth: 320, lineHeight: 1.6 }}>
+          Visitors who find you on TittyMaps get a button straight to your Fansly page.
         </p>
 
-        <div style={{ background: '#1a0d2e', border: '2px solid #FF2D78', borderRadius: 14, padding: '20px', marginBottom: 20 }}>
-          <div style={{ color: '#FF2D78', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 }}>How to unlock Featured</div>
-          <div style={{ color: 'white', fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Apply as a Fansly creator through our link</div>
-          <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
-            Once you have a Fansly account come back here and Apply to be a Fansly creator through our link to get your Featured badge! It&apos;s free — Fansly takes their standard cut and shares a portion with us. Your earnings are never touched.
+        {/* Example card */}
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <div style={{ color: '#8890c0', fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Example of a Featured profile</div>
+          <div style={{ width: 150, margin: '0 auto', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden', position: 'relative', background: '#131629', border: '1px solid #FFD700' }}>
+            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 48 }}>💃</div>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(0,0,0,0.9))', padding: '24px 10px 10px', textAlign: 'left' }}>
+              <div style={{ color: 'white', fontSize: 14, fontWeight: 600 }}>Your Stage Name</div>
+              <div style={{ color: '#FFD700', fontSize: 10, marginBottom: 6 }}>★ Featured</div>
+              <div style={{ background: '#FF2D78', color: 'white', fontSize: 10, fontWeight: 700, borderRadius: 14, padding: '4px 8px', textAlign: 'center' }}>💜 View on Fansly</div>
+            </div>
           </div>
-          <a href={FANSLY_SIGNUP} target="_blank" rel="noopener noreferrer"
-            style={{ display: 'block', background: '#FF2D78', color: 'white', borderRadius: 10, padding: '14px', fontSize: 15, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
-            👆 Apply as Fansly creator — unlock Featured
-          </a>
-          <div style={{ color: '#555', fontSize: 11, textAlign: 'center', marginTop: 8 }}>Free to apply. Your earnings are 100% yours.</div>
+        </div>
+
+        {/* 3 steps */}
+        <div style={{ background: '#1a0d2e', border: '2px solid #FF2D78', borderRadius: 14, padding: '20px', marginBottom: 20 }}>
+          <div style={{ color: '#FF2D78', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 14 }}>How to unlock Featured</div>
+
+          <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
+            <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#FF2D78', color: 'white', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ color: 'white', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Apply as a Fansly creator through our link</div>
+              <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.5, marginBottom: 10 }}>
+                Free to apply. Fansly takes their standard cut and shares a portion with us. Your earnings are never touched.
+              </div>
+              <FanslyApplyLink location="featured_step1"
+                style={{ display: 'block', background: '#FF2D78', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
+                👆 Apply as Fansly creator
+              </FanslyApplyLink>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
+            <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#FF2D78', color: 'white', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ color: 'white', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Send us your Fansly link</div>
+              <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.5 }}>
+                Add it in the form above,{' '}
+                <span onClick={() => scrollToForm('featured_step2')} style={{ color: '#FF2D78', textDecoration: 'underline', cursor: 'pointer' }}>jump to the form</span>
+                , or DM it to us on X if you already submitted.
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#FFD700', color: '#0D0F1E', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ color: 'white', fontSize: 14, fontWeight: 700, marginBottom: 4 }}>We switch on your Featured badge</div>
+              <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.5 }}>
+                Gold badge, top placement and a direct link to your Fansly.
+              </div>
+            </div>
+          </div>
+
+          <div style={{ borderTop: '1px solid #2a2d50', marginTop: 16, paddingTop: 12, color: '#8890c0', fontSize: 12, lineHeight: 1.5 }}>
+            Already have a Fansly account? DM us on X and we&apos;ll check whether you qualify.
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -330,29 +463,57 @@ export default function BecomeADancer() {
         </div>
       </div>
 
-      {/* SECTION 3 — Featured reminder + DM */}
-      <div style={{ padding: '28px 20px' }}>
-
-        {/* Featured reminder */}
-        <div style={{ background: '#131629', borderRadius: 14, border: '1px solid #FFD700', padding: '18px', marginBottom: 20, textAlign: 'center' }}>
-          <div style={{ fontSize: 28, marginBottom: 8 }}>⭐</div>
-          <div style={{ color: '#FFD700', fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Remember — Featured requires our Fansly link</div>
-          <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.6, marginBottom: 14 }}>
-            Submitting the form above gets you listed. But to unlock the Featured badge, top placement, and a direct Fansly link — you must apply as a Fansly creator through our referral link below.
-          </div>
-          <a href={FANSLY_SIGNUP} target="_blank" rel="noopener noreferrer"
-            style={{ display: 'block', background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.3)', marginBottom: 8 }}>
-            👆 Apply as Fansly creator — unlock Featured
-          </a>
-          <div style={{ color: '#555', fontSize: 11 }}>Free to apply. Your earnings are 100% yours.</div>
+      {/* FAQ */}
+      <div style={{ padding: '28px 20px 8px' }}>
+        <h2 style={{ color: 'white', fontSize: 18, fontWeight: 700, margin: '0 0 14px', textAlign: 'center' }}>Quick questions</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {[
+            {
+              q: 'Is it really free?',
+              a: 'Yes. Getting listed is free. Featured is free too: you apply as a Fansly creator through our link, and Fansly shares a portion of their own cut with us. Your earnings are never reduced.'
+            },
+            {
+              q: 'What shows on my profile?',
+              a: 'Your stage name, the photos you upload and the clubs you pick. Featured profiles also get a button to your Fansly page. We never show a real name, phone number or address.'
+            },
+            {
+              q: 'Can I be removed later?',
+              a: 'Yes. DM us on X and we will take your profile down.'
+            },
+          ].map((f, i) => (
+            <details key={i} style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', padding: '14px 16px' }}>
+              <summary style={{ color: 'white', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{f.q}</summary>
+              <div style={{ color: '#8890c0', fontSize: 13, lineHeight: 1.6, marginTop: 10 }}>{f.a}</div>
+            </details>
+          ))}
         </div>
+      </div>
 
+      {/* SECTION 3 — DM */}
+      <div style={{ padding: '24px 20px' }}>
         <h2 style={{ color: 'white', fontSize: 18, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Prefer to reach out directly? 💬</h2>
         <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 20px', maxWidth: 300, lineHeight: 1.6 }}>
           Send us your stage name and Fansly link on X. We respond to every DM and will get you listed fast.
         </p>
         <TwitterDMButton />
       </div>
+
+      {/* Sticky CTA — appears once the form scrolls out of view */}
+      <button onClick={() => scrollToForm('sticky_cta')}
+        aria-hidden={!showSticky}
+        tabIndex={showSticky ? 0 : -1}
+        style={{
+          position: 'fixed', left: '50%', bottom: 96, zIndex: 900,
+          transform: showSticky ? 'translateX(-50%) translateY(0)' : 'translateX(-50%) translateY(12px)',
+          opacity: showSticky ? 1 : 0,
+          pointerEvents: showSticky ? 'auto' : 'none',
+          transition: 'opacity 0.25s, transform 0.25s',
+          background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white',
+          border: 'none', borderRadius: 30, padding: '13px 26px', fontSize: 14, fontWeight: 700,
+          cursor: 'pointer', boxShadow: '0 4px 20px rgba(255,45,120,0.5)', whiteSpace: 'nowrap',
+        }}>
+        💃 Get Listed Free
+      </button>
 
     </div>
   )
