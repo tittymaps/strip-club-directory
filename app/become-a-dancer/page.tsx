@@ -380,11 +380,8 @@ export default function BecomeADancer() {
           <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '4px 14px', fontSize: 12, fontWeight: 700 }}>⭐ Featured Badge</span>
         </div>
         <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Want to stand out? Get Featured</h2>
-        <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 6px', maxWidth: 320, lineHeight: 1.6 }}>
+        <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 22px', maxWidth: 320, lineHeight: 1.6 }}>
           Listed is free. Featured is free too, with top placement and a direct link to your Fansly.
-        </p>
-        <p style={{ color: '#8890c0', fontSize: 13, textAlign: 'center', margin: '0 auto 22px', maxWidth: 320, lineHeight: 1.6 }}>
-          Visitors who find you on TittyMaps get a button straight to your Fansly page.
         </p>
 
         {/* Example card */}
@@ -398,6 +395,9 @@ export default function BecomeADancer() {
               <div style={{ background: '#FF2D78', color: 'white', fontSize: 10, fontWeight: 700, borderRadius: 14, padding: '4px 8px', textAlign: 'center' }}>💜 View on Fansly</div>
             </div>
           </div>
+          <p style={{ color: '#8890c0', fontSize: 13, textAlign: 'center', margin: '14px auto 0', maxWidth: 320, lineHeight: 1.6 }}>
+            Visitors who find you on TittyMaps get a button straight to your Fansly page.
+          </p>
         </div>
 
         {/* 3 steps */}
