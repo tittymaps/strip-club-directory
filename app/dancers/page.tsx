@@ -42,6 +42,7 @@ function TwitterBanner({ message }: { message: string }) {
 export default function Dancers() {
   const [dancers, setDancers] = useState<any[]>([])
   const [clubs, setClubs] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState<{ label: string, type: string }[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -80,6 +81,7 @@ export default function Dancers() {
       .order('is_featured', { ascending: false })
     setDancers(data || [])
     setFiltered(data || [])
+    setLoading(false)
   }
 
   async function fetchClubs() {
@@ -215,7 +217,13 @@ export default function Dancers() {
           Dancers & Baristas {search ? `— ${filtered.length} results` : ''}
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }} className="dancers-grid">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} style={{ borderRadius: 12, aspectRatio: '3/4', background: '#131629', border: '1px solid #1e2140' }} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', padding: 32, textAlign: 'center' }}>
             <div style={{ fontSize: 40, marginBottom: 12 }}>💃</div>
             <div style={{ color: '#8890c0', fontSize: 14 }}>No dancers found</div>
@@ -243,9 +251,11 @@ export default function Dancers() {
         )}
       </div>
 
-      <div style={{ padding: '16px 16px 0' }}>
-        <TwitterBanner message="Follow us for new clubs, dancers and updates —" />
-      </div>
+      {!loading && (
+        <div style={{ padding: '16px 16px 0' }}>
+          <TwitterBanner message="Follow us for new clubs, dancers and updates —" />
+        </div>
+      )}
       <ScrollToTop />
     </div>
   )
