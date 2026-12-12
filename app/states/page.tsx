@@ -40,6 +40,7 @@ function TwitterBanner() {
 
 export default function StatesPage() {
   const [states, setStates] = useState<{ code: string, name: string, count: number }[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [suggestions, setSuggestions] = useState<{ label: string, code: string }[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -82,7 +83,10 @@ export default function StatesPage() {
 
   async function fetchStates() {
     const { data } = await supabase.from('clubs').select('state')
-    if (!data) return
+    if (!data) {
+      setLoading(false)
+      return
+    }
     const counts: Record<string, number> = {}
     data.forEach(c => { if (c.state) counts[c.state] = (counts[c.state] || 0) + 1 })
     const sorted = Object.entries(counts)
@@ -94,6 +98,7 @@ export default function StatesPage() {
       .sort((a, b) => a.name.localeCompare(b.name))
     setStates(sorted)
     setFiltered(sorted)
+    setLoading(false)
   }
 
   function handleSuggestionClick(code: string) {
@@ -117,7 +122,7 @@ export default function StatesPage() {
             onFocus={() => setShowSuggestions(true)}
             onKeyDown={e => { if (e.key === 'Enter') { setShowSuggestions(false); (e.target as HTMLInputElement).blur() } }}
             placeholder="Search states..."
-           style={{ width: '100%', background: '#131629', border: '2px solid #FF2D78', borderRadius: 10, padding: '11px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box' }}
+            style={{ width: '100%', background: '#131629', border: '2px solid #FF2D78', borderRadius: 10, padding: '11px 14px', color: 'white', fontSize: 16, boxSizing: 'border-box' }}
           />
           {search.length > 0 && (
             <button onClick={() => { setSearch(''); setShowSuggestions(false) }}
@@ -142,11 +147,17 @@ export default function StatesPage() {
       </div>
 
       <div style={{ padding: '8px 16px' }}>
-        <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1 }}>
-          {search ? `${filtered.length} states found` : `${states.length} states`}
+        <div style={{ color: '#8890c0', fontSize: 11, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 1, minHeight: 14 }}>
+          {loading ? '\u00A0' : search ? `${filtered.length} states found` : `${states.length} states`}
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} style={{ height: 70, boxSizing: 'border-box', background: '#131629', borderRadius: 12, border: '1px solid #1e2140' }} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', padding: 28, textAlign: 'center' }}>
             <div style={{ color: '#8890c0', fontSize: 14 }}>No states found</div>
           </div>
@@ -174,9 +185,11 @@ export default function StatesPage() {
         )}
       </div>
 
-      <div style={{ padding: '16px 16px 0' }}>
-        <TwitterBanner />
-      </div>
+      {!loading && (
+        <div style={{ padding: '16px 16px 0' }}>
+          <TwitterBanner />
+        </div>
+      )}
 
     </div>
   )
