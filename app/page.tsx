@@ -26,6 +26,25 @@ function TwitterBanner() {
   )
 }
 
+function StatBox({ href, value, label }: { href: string, value: string | number, label: string }) {
+  return (
+    <a href={href}
+      style={{
+        background: '#131629', border: '1px solid #1e2140', borderRadius: 10,
+        padding: '8px 16px', textAlign: 'center', textDecoration: 'none',
+        cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+        transition: 'border-color 0.15s',
+      }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = '#FF2D78')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e2140')}
+      onTouchStart={e => (e.currentTarget.style.borderColor = '#FF2D78')}
+      onTouchEnd={e => (e.currentTarget.style.borderColor = '#1e2140')}>
+      <div style={{ color: '#FF2D78', fontSize: 18, fontWeight: 700 }}>{value}</div>
+      <div style={{ color: '#8890c0', fontSize: 10 }}>{label}</div>
+    </a>
+  )
+}
+
 export default function Home() {
   const mapContainer = useRef<any>(null)
   const map = useRef<any>(null)
@@ -435,19 +454,10 @@ export default function Home() {
             <h1 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 4px' }}>TittyMaps</h1>
             <p style={{ color: '#8890c0', fontSize: 13, margin: '0 0 14px' }}>The strip club directory</p>
 
-            <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-              <div style={{ background: '#131629', border: '1px solid #1e2140', borderRadius: 10, padding: '8px 16px', textAlign: 'center' }}>
-                <div style={{ color: '#FF2D78', fontSize: 18, fontWeight: 700 }}>{clubCount}</div>
-                <div style={{ color: '#8890c0', fontSize: 10 }}>Clubs</div>
-              </div>
-              <div style={{ background: '#131629', border: '1px solid #1e2140', borderRadius: 10, padding: '8px 16px', textAlign: 'center' }}>
-                <div style={{ color: '#FF2D78', fontSize: 18, fontWeight: 700 }}>{dancerCount}</div>
-                <div style={{ color: '#8890c0', fontSize: 10 }}>Dancers</div>
-              </div>
-              <div style={{ background: '#131629', border: '1px solid #1e2140', borderRadius: 10, padding: '8px 16px', textAlign: 'center' }}>
-                <div style={{ color: '#FF2D78', fontSize: 18, fontWeight: 700 }}>50</div>
-                <div style={{ color: '#8890c0', fontSize: 10 }}>States</div>
-              </div>
+            <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+              <StatBox href="/clubs" value={clubCount} label="Clubs" />
+              <StatBox href="/dancers" value={dancerCount} label="Dancers" />
+              <StatBox href="/states" value={50} label="States" />
             </div>
 
             <button
@@ -460,16 +470,6 @@ export default function Home() {
                 letterSpacing: 0.5,
               }}>
               🗺️ Explore Map
-            </button>
-
-            <button
-              onClick={() => window.location.href = '/states'}
-              style={{
-                background: 'transparent', border: 'none', color: '#FF2D78',
-                fontSize: 13, fontWeight: 600, cursor: 'pointer', marginTop: 10,
-                textDecoration: 'underline', textUnderlineOffset: 3,
-              }}>
-              or browse by state →
             </button>
           </div>
         )}
@@ -514,7 +514,7 @@ export default function Home() {
       </div>
 
       <div style={{ background: '#0D0F1E', borderBottom: '1px solid #1e2140', padding: '8px 12px', display: 'flex', gap: 8, overflowX: 'auto' }}>
-       
+
         {chips.map((c) => (
           <button key={c.key} onClick={() => updateFilter(c.key)}
             style={{
