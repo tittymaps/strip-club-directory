@@ -332,10 +332,12 @@ export default function ClubsPage() {
         )}
       </div>
 
-      <div style={{ padding: '16px 16px 0' }}>
-        <TwitterBanner />
-        <ScrollToTop />
-      </div>
+        {!loading && (
+        <div style={{ padding: '16px 16px 0' }}>
+          <TwitterBanner />
+        </div>
+        )}
+      <ScrollToTop />
 
     </div>
   )
