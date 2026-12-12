@@ -22,6 +22,17 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Icon files: short cache so changes show up quickly
+        source: '/:file(favicon\\.ico|favicon-16x16\\.png|favicon-32x32\\.png|apple-touch-icon\\.png|android-chrome-192x192\\.png|android-chrome-512x512\\.png|site\\.webmanifest)',
+        locale: false,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, must-revalidate',
+          },
+        ],
+      },
     ]
   },
 };
