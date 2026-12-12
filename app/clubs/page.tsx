@@ -48,14 +48,14 @@ function TwitterBanner() {
 export default function ClubsPage() {
   const [clubs, setClubs] = useState<any[]>([])
   const [dancers, setDancers] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [suggestions, setSuggestions] = useState<any[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const searchRef = useRef<any>(null)
-  const featuredDancerCount = useRef<Record<string, number>>({})
-  const regularDancerCount = useRef<Record<string, number>>({})
   const clubsWithDancers = useRef<Set<string>>(new Set())
+  const clubScores = useRef<Record<string, number>>({})
 
   useEffect(() => {
     fetchData()
@@ -77,6 +77,7 @@ export default function ClubsPage() {
       supabase.from('dancers').select('club_ids, is_featured').not('club_ids', 'is', null)
     ])
 
+    const clubList = clubData || []
     const dancerList = dancerData || []
     const withDancers = new Set<string>()
     const featuredCount: Record<string, number> = {}
@@ -95,22 +96,25 @@ export default function ClubsPage() {
       }
     })
 
+    // Compute ranking scores once so the order stays stable while browsing
+    const scores: Record<string, number> = {}
+    clubList.forEach((club: any) => {
+      const fc = featuredCount[club.id] || 0
+      const rc = regularCount[club.id] || 0
+      const r = Math.random()
+      if (club.is_featured && fc > 0) scores[club.id] = 3000 + fc * 100 + r
+      else if (club.is_featured) scores[club.id] = 2000 + r
+      else if (fc > 0) scores[club.id] = 1000 + fc * 100 + r
+      else if (rc > 0) scores[club.id] = rc * 10 + r
+      else scores[club.id] = r
+    })
+
     clubsWithDancers.current = withDancers
-    featuredDancerCount.current = featuredCount
-    regularDancerCount.current = regularCount
+    clubScores.current = scores
 
-    setClubs(clubData || [])
-    setDancers(dancerData || [])
-  }
-
-  function getClubScore(club: any): number {
-    const fc = featuredDancerCount.current[club.id] || 0
-    const rc = regularDancerCount.current[club.id] || 0
-    if (club.is_featured && fc > 0) return 3000 + fc * 100 + Math.random()
-    if (club.is_featured) return 2000 + Math.random()
-    if (fc > 0) return 1000 + fc * 100 + Math.random()
-    if (rc > 0) return rc * 10 + Math.random()
-    return Math.random()
+    setClubs(clubList)
+    setDancers(dancerList)
+    setLoading(false)
   }
 
   function handleSearchChange(value: string) {
@@ -206,7 +210,7 @@ export default function ClubsPage() {
       filter === 'none' ? c.bar_type === 'none' :
       filter === 'featured' ? c.is_featured : true
     return matchesSearch && matchesFilter
-  }).sort((a, b) => getClubScore(b) - getClubScore(a))
+  }).sort((a, b) => (clubScores.current[b.id] || 0) - (clubScores.current[a.id] || 0))
 
   return (
     <div style={{ background: '#0D0F1E', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif', paddingBottom: 80 }}>
@@ -268,12 +272,18 @@ export default function ClubsPage() {
         ))}
       </div>
 
-      <div style={{ color: '#8890c0', fontSize: 12, padding: '4px 16px 8px' }}>
-        {filtered.length} {filtered.length === 1 ? 'club' : 'clubs'} found
+      <div style={{ color: '#8890c0', fontSize: 12, padding: '4px 16px 8px', minHeight: 16 }}>
+        {loading ? '\u00A0' : `${filtered.length} ${filtered.length === 1 ? 'club' : 'clubs'} found`}
       </div>
 
       <div style={{ padding: '0 16px' }}>
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }} className="clubs-grid">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} style={{ borderRadius: 12, aspectRatio: '5/3', background: '#131629', border: '1px solid #1e2140' }} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', padding: 32, textAlign: 'center' }}>
             <div style={{ fontSize: 32, marginBottom: 8 }}>🔍</div>
             <div style={{ color: '#8890c0', fontSize: 14 }}>No clubs found</div>
