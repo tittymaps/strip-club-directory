@@ -22,13 +22,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/become-a-dancer`, changeFrequency: 'monthly', priority: 0.6 },
   ]
 
-  const { data: clubs } = await supabase
+  const { data: clubs, error: clubsError } = await supabase
     .from('clubs')
-    .select('id, state, city, latitude, updated_at')
+    .select('id, state, city, latitude')
+
+  if (clubsError) console.error('sitemap clubs query failed:', clubsError.message)
 
   const clubPages: MetadataRoute.Sitemap = (clubs || []).map(club => ({
     url: `${baseUrl}/clubs/${club.id}`,
-    lastModified: club.updated_at ? new Date(club.updated_at) : undefined,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))
@@ -76,9 +77,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }))
 
-  const { data: dancers } = await supabase
+  const { data: dancers, error: dancersError } = await supabase
     .from('dancers')
     .select('id, created_at')
+
+  if (dancersError) console.error('sitemap dancers query failed:', dancersError.message)
 
   const dancerPages: MetadataRoute.Sitemap = (dancers || []).map(dancer => ({
     url: `${baseUrl}/dancers/${dancer.id}`,
