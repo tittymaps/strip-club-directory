@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 import { MetadataRoute } from 'next'
 
+export const revalidate = 3600
+
 const supabase = createClient(
   'https://ssruvoxuwlksmbmubcfv.supabase.co',
   'sb_publishable_HpBo6b0DnC-J1B9LL0u26Q_wkkAIAEl'
@@ -16,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/bikini-baristas-near-me`, changeFrequency: 'daily' as const, priority: 0.9 },
     { url: `${baseUrl}/dancers`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${baseUrl}/states`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/lingerie-modeling-near-me`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
+    { url: `${baseUrl}/lingerie-modeling-near-me`, changeFrequency: 'weekly' as const, priority: 0.8 },
     { url: `${baseUrl}/become-a-dancer`, changeFrequency: 'monthly', priority: 0.6 },
   ]
 
@@ -26,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const clubPages: MetadataRoute.Sitemap = (clubs || []).map(club => ({
     url: `${baseUrl}/clubs/${club.id}`,
-    lastModified: new Date(),
+    lastModified: club.updated_at ? new Date(club.updated_at) : undefined,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))
@@ -70,7 +72,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
     .map(c => ({
       url: `${baseUrl}/strip-clubs-near/${c.city.toLowerCase().replace(/\s+/g, '-')}-${c.state.toLowerCase()}`,
-      lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     }))
@@ -81,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const dancerPages: MetadataRoute.Sitemap = (dancers || []).map(dancer => ({
     url: `${baseUrl}/dancers/${dancer.id}`,
-    lastModified: new Date(),
+    lastModified: dancer.created_at ? new Date(dancer.created_at) : undefined,
     changeFrequency: 'weekly' as const,
     priority: 0.6,
   }))
