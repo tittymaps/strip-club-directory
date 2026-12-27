@@ -186,18 +186,6 @@ export default function DancerProfileClient({ dancer, clubs }: { dancer: any, cl
           <h1 style={{ color: 'white', fontSize: 22, fontWeight: 700, margin: 0 }}>{dancer.stage_name}</h1>
           {dancer.is_featured && <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>★ Featured {roleLabel}</span>}
         </div>
-        {clubs.length > 0 && (
-          <p style={{ color: '#8890c0', fontSize: 13, margin: '0 0 6px', lineHeight: 1.5 }}>
-            {roleLabel} at{' '}
-            {clubs.map((club: any, i: number) => (
-              <span key={club.id}>
-                {i > 0 && (i === clubs.length - 1 ? ' and ' : ', ')}
-                <a href={`/clubs/${club.id}`} style={{ color: '#FF2D78', textDecoration: 'none' }}>{club.name}</a>
-                {` (${club.city}, ${club.state})`}
-              </span>
-            ))}
-          </p>
-        )}
         <p style={{ color: '#8890c0', fontSize: 13, margin: '6px 0 0', lineHeight: 1.5 }}>
           Subscribe for exclusive photos and videos not shown here 🔥
         </p>
