@@ -65,6 +65,26 @@ export default async function CityPage({ params }: { params: { state: string, ci
   const clubsWithDancers = new Set<string>()
   dancers.forEach((d: any) => d.club_ids?.forEach((id: string) => clubsWithDancers.add(id)))
 
+  // Count of dancers with the featured badge at each club (used for ranking)
+  const featuredDancerCount: Record<string, number> = {}
+  dancers.forEach((d: any) => {
+    if (d.is_featured) {
+      d.club_ids?.forEach((id: string) => {
+        featuredDancerCount[id] = (featuredDancerCount[id] || 0) + 1
+      })
+    }
+  })
+
+  // Clubs with featured dancers first (more featured dancers ranks higher),
+  // then featured clubs, then everything else in its existing order
+  const sortedClubs = [...clubs].sort((a: any, b: any) => {
+    const fa = featuredDancerCount[a.id] || 0
+    const fb = featuredDancerCount[b.id] || 0
+    if (fa !== fb) return fb - fa
+    if (!!a.is_featured !== !!b.is_featured) return a.is_featured ? -1 : 1
+    return 0
+  })
+
   const bikiniCafeCount = clubs.filter(isBikiniCafe).length
   const lingerieCount = clubs.filter(isLingerieStudio).length
   const stripClubs = clubs.filter(c => !isBikiniCafe(c) && !isLingerieStudio(c))
@@ -77,10 +97,7 @@ export default async function CityPage({ params }: { params: { state: string, ci
   const noBarCount = stripClubs.filter(c => c.bar_type === 'none').length
   const alcoholClubs = clubs.filter(c => c.bar_type === 'full_bar' || c.bar_type === 'byob')
 
-  const topClubs = [...clubs].sort((a, b) => {
-    if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1
-    return 0
-  }).slice(0, 5)
+  const topClubs = sortedClubs.slice(0, 5)
 
   const faqSchema = clubs.length > 0 ? {
     "@context": "https://schema.org",
@@ -270,7 +287,7 @@ export default async function CityPage({ params }: { params: { state: string, ci
           </div>
         ) : (
           <div className="state-clubs-grid">
-            {clubs.map(club => (
+            {sortedClubs.map(club => (
           <a key={club.id}
             href={`/clubs/${club.id}`}
             style={{
