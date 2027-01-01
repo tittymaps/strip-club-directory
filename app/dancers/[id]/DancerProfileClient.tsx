@@ -182,7 +182,7 @@ export default function DancerProfileClient({ dancer, clubs }: { dancer: any, cl
             ? <img src={`${allPhotos[0]}?width=200&quality=80`} alt={dancer.stage_name} width={90} height={90} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             : '💃'}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: 6 }}>
           <h1 style={{ color: 'white', fontSize: 22, fontWeight: 700, margin: 0 }}>{dancer.stage_name}</h1>
           {dancer.is_featured && <span style={{ background: '#3d3000', color: '#FFD700', border: '1px solid #FFD700', borderRadius: 20, padding: '2px 8px', fontSize: 10 }}>★ Featured {roleLabel}</span>}
         </div>
