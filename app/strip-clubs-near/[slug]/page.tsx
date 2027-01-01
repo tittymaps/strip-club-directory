@@ -109,6 +109,16 @@ export default async function StripClubsNearPage({ params }: { params: { slug: s
   const clubsWithDancers = new Set<string>()
   nearbyDancers.forEach((d: any) => d.club_ids?.forEach((id: string) => clubsWithDancers.add(id)))
 
+  // Count of dancers with the featured badge at each club (used for Top Rated ranking)
+  const featuredDancerCount: Record<string, number> = {}
+  nearbyDancers.forEach((d: any) => {
+    if (d.is_featured) {
+      d.club_ids?.forEach((id: string) => {
+        featuredDancerCount[id] = (featuredDancerCount[id] || 0) + 1
+      })
+    }
+  })
+
   const bikiniCafeCount = nearbyClubs.filter(isBikiniCafe).length
   const lingerieCount = nearbyClubs.filter(isLingerieStudio).length
   const nearbyStripClubs = nearbyClubs.filter(c => !isBikiniCafe(c) && !isLingerieStudio(c))
@@ -120,7 +130,18 @@ export default async function StripClubsNearPage({ params }: { params: { slug: s
   const byobCount = nearbyStripClubs.filter(c => c.bar_type === 'byob').length
   const noBarCount = nearbyStripClubs.filter(c => c.bar_type === 'none').length
   const alcoholClubs = nearbyClubs.filter(c => c.bar_type === 'full_bar' || c.bar_type === 'byob')
-  const topClubs = nearbyClubs.slice(0, 5)
+
+  // Top Rated: clubs with featured dancers first (more featured dancers ranks higher),
+  // then featured clubs, then closest first
+  const topClubs = [...nearbyClubs]
+    .sort((a, b) => {
+      const fa = featuredDancerCount[a.id] || 0
+      const fb = featuredDancerCount[b.id] || 0
+      if (fa !== fb) return fb - fa
+      if (!!a.is_featured !== !!b.is_featured) return a.is_featured ? -1 : 1
+      return a.distance - b.distance
+    })
+    .slice(0, 5)
 
   const faqSchema = {
     "@context": "https://schema.org",
