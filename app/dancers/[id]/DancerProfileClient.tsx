@@ -4,6 +4,20 @@ import { useRouter } from 'next/navigation'
 
 const FANSLY_REF = 'tittymaps'
 
+// Keep in sync with page.tsx
+const SHOW_HANDLE_FOR_ALL = false
+
+function getFanslyHandle(url?: string | null): string | null {
+  if (!url) return null
+  try {
+    const seg = new URL(url).pathname.split('/').filter(Boolean)[0]
+    if (!seg || seg.toLowerCase() === 'tittymaps') return null
+    return seg
+  } catch {
+    return null
+  }
+}
+
 export default function DancerProfileClient({ dancer, clubs }: { dancer: any, clubs: any[] }) {
   const router = useRouter()
   const [fullPhotoIndex, setFullPhotoIndex] = useState<number | null>(null)
@@ -53,6 +67,9 @@ export default function DancerProfileClient({ dancer, clubs }: { dancer: any, cl
 
   const isBikiniBarista = clubs.length > 0 && clubs.every((c: any) => c.nude_level === 'bikini' && c.bar_type === 'cafe')
   const roleLabel = isBikiniBarista ? 'Barista' : 'Dancer'
+
+  const fanslyHandle = getFanslyHandle(dancer.fansly_url)
+  const showHandle = !!fanslyHandle && (SHOW_HANDLE_FOR_ALL || dancer.is_featured)
 
   return (
     <div style={{ background: '#0D0F1E', minHeight: '100vh', color: 'white', fontFamily: 'sans-serif', paddingBottom: 90 }}>
@@ -189,6 +206,11 @@ export default function DancerProfileClient({ dancer, clubs }: { dancer: any, cl
         <p style={{ color: '#8890c0', fontSize: 13, margin: '6px 0 0', lineHeight: 1.5 }}>
           Subscribe for exclusive photos and videos not shown here 🔥
         </p>
+        {showHandle && (
+          <p style={{ color: '#8890c0', fontSize: 12, margin: '6px 0 0' }}>
+            Find her on Fansly as <span style={{ color: 'white' }}>@{fanslyHandle}</span>
+          </p>
+        )}
       </div>
 
       <div style={{ padding: '16px' }}>
