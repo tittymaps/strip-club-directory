@@ -13,7 +13,7 @@ const TWITTER_DM = 'https://x.com/messages/compose?recipient_id=TittyMaps'
 
 // Paste the link to Fansly's "move from OnlyFans" video/guide here.
 // While this is empty, the "Watch the guide" button is hidden.
-const TRANSFER_GUIDE_URL = ''
+const TRANSFER_GUIDE_URL = 'https://creatorhub.fansly.com/moving-from-of-to-fansly/'
 
 const COMPARISON_ROWS: { feature: string, of: string, fansly: string }[] = [
   { feature: 'Built-in discovery (FYP)', of: '❌ No', fansly: '✅ Yes' },
