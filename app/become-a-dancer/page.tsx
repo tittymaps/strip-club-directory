@@ -478,12 +478,20 @@ export default function BecomeADancer() {
         </div>
       </div>
 
-      {/* SECTION 2b — Switching from OnlyFans */}
+            {/* SECTION 2b — Switching from OnlyFans */}
       <div style={{ padding: '32px 20px 28px', borderBottom: '1px solid #1e2140' }}>
         <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Already on OnlyFans? 🔄</h2>
         <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 20px', maxWidth: 320, lineHeight: 1.6 }}>
           Fansly has a walkthrough that shows how to move your content over, and here is how the two platforms compare.
         </p>
+
+        {TRANSFER_GUIDE_URL && (
+          <a href={TRANSFER_GUIDE_URL} target="_blank" rel="noopener noreferrer"
+            onClick={() => track('transfer_guide_click')}
+            style={{ display: 'block', background: 'transparent', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', marginBottom: 16 }}>
+            ▶ Watch how to move your content over
+          </a>
+        )}
 
         <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', overflow: 'hidden', marginBottom: 10 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1.2fr', gap: 8, padding: '10px 12px', background: '#0D0F1E', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
@@ -503,19 +511,11 @@ export default function BecomeADancer() {
           Comparison from Fansly&apos;s own guide.
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {TRANSFER_GUIDE_URL && (
-            <a href={TRANSFER_GUIDE_URL} target="_blank" rel="noopener noreferrer"
-              onClick={() => track('transfer_guide_click')}
-              style={{ display: 'block', background: 'transparent', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
-              ▶ Watch how to move your content over
-            </a>
-          )}
-          <FanslyApplyLink location="onlyfans_switch"
-            style={{ display: 'block', background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
-            👆 Apply as Fansly creator
-          </FanslyApplyLink>
-        </div>
+        <FanslyApplyLink location="onlyfans_switch"
+          style={{ display: 'block', background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
+          👆 Apply as Fansly creator
+        </FanslyApplyLink>
+      </div>
       </div>
 
       {/* FAQ */}
