@@ -11,6 +11,21 @@ const FANSLY_REF = 'tittymaps'
 const FANSLY_SIGNUP = `https://fansly.com/application/form?r=${FANSLY_REF}`
 const TWITTER_DM = 'https://x.com/messages/compose?recipient_id=TittyMaps'
 
+// Paste the link to Fansly's "move from OnlyFans" video/guide here.
+// While this is empty, the "Watch the guide" button is hidden.
+const TRANSFER_GUIDE_URL = ''
+
+const COMPARISON_ROWS: { feature: string, of: string, fansly: string }[] = [
+  { feature: 'Built-in discovery (FYP)', of: '❌ No', fansly: '✅ Yes' },
+  { feature: 'Free + paid content', of: '❌ Separate pages required', fansly: '✅ One page, full control' },
+  { feature: 'Chargeback protection', of: '❌ No', fansly: '✅ Yes' },
+  { feature: 'Content organization', of: '❌ Feed-based', fansly: '✅ Walls & highlights' },
+  { feature: 'Buyer retargeting', of: '❌ Limited', fansly: '✅ Lists, mass DMs, targeted offers' },
+  { feature: 'Promotion', of: '❌ External only', fansly: '✅ External + internal (FYP)' },
+  { feature: 'Support + compliance', of: '❌ Limited assistance', fansly: '✅ Real support team + human moderation' },
+  { feature: 'Creator awards', of: '—', fansly: '✅ 3x Creator Platform of the Year' },
+]
+
 const STATE_NAMES: Record<string, string> = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
   CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
@@ -460,6 +475,46 @@ export default function BecomeADancer() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* SECTION 2b — Switching from OnlyFans */}
+      <div style={{ padding: '32px 20px 28px', borderBottom: '1px solid #1e2140' }}>
+        <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Already on OnlyFans? 🔄</h2>
+        <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 20px', maxWidth: 320, lineHeight: 1.6 }}>
+          Fansly has a walkthrough that shows how to move your content over, and here is how the two platforms compare.
+        </p>
+
+        <div style={{ background: '#131629', borderRadius: 12, border: '1px solid #1e2140', overflow: 'hidden', marginBottom: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1.2fr', gap: 8, padding: '10px 12px', background: '#0D0F1E', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <div style={{ color: '#8890c0' }}>Feature</div>
+            <div style={{ color: '#8890c0' }}>OnlyFans</div>
+            <div style={{ color: '#FF2D78' }}>Fansly</div>
+          </div>
+          {COMPARISON_ROWS.map((row, i) => (
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr 1.2fr', gap: 8, padding: '10px 12px', borderTop: '1px solid #1e2140', fontSize: 12, lineHeight: 1.4, alignItems: 'start' }}>
+              <div style={{ color: 'white', fontWeight: 600 }}>{row.feature}</div>
+              <div style={{ color: '#8890c0' }}>{row.of}</div>
+              <div style={{ color: '#ccc' }}>{row.fansly}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ color: '#555', fontSize: 11, textAlign: 'center', marginBottom: 18 }}>
+          Comparison from Fansly&apos;s own guide.
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {TRANSFER_GUIDE_URL && (
+            <a href={TRANSFER_GUIDE_URL} target="_blank" rel="noopener noreferrer"
+              onClick={() => track('transfer_guide_click')}
+              style={{ display: 'block', background: 'transparent', color: '#FF2D78', border: '1px solid #FF2D78', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center' }}>
+              ▶ Watch how to move your content over
+            </a>
+          )}
+          <FanslyApplyLink location="onlyfans_switch"
+            style={{ display: 'block', background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
+            👆 Apply as Fansly creator
+          </FanslyApplyLink>
         </div>
       </div>
 
