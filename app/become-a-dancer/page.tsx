@@ -478,7 +478,7 @@ export default function BecomeADancer() {
         </div>
       </div>
 
-            {/* SECTION 2b — Switching from OnlyFans */}
+              {/* SECTION 2b — Switching from OnlyFans */}
       <div style={{ padding: '32px 20px 28px', borderBottom: '1px solid #1e2140' }}>
         <h2 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 8px', textAlign: 'center' }}>Already on OnlyFans? 🔄</h2>
         <p style={{ color: '#8890c0', fontSize: 14, textAlign: 'center', margin: '0 auto 20px', maxWidth: 320, lineHeight: 1.6 }}>
@@ -515,7 +515,6 @@ export default function BecomeADancer() {
           style={{ display: 'block', background: 'linear-gradient(135deg, #FF2D78, #cc0055)', color: 'white', borderRadius: 10, padding: '13px', fontSize: 14, fontWeight: 700, textDecoration: 'none', textAlign: 'center', boxShadow: '0 4px 20px rgba(255,45,120,0.4)' }}>
           👆 Apply as Fansly creator
         </FanslyApplyLink>
-      </div>
       </div>
 
       {/* FAQ */}
